@@ -1,5 +1,8 @@
 # ohtu-miniprojekti 
 
+[![CI](https://github.com/petruslax/ohtu-miniprojekti/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/petruslax/ohtu-miniprojekti/actions/workflows/main.yml)
+[![codecov](https://codecov.io/gh/petruslax/ohtu-miniprojekti/graph/badge.svg?token=MEAFJIFD2L)](https://codecov.io/gh/petruslax/ohtu-miniprojekti)
+
 Ohjelmistotuotannon miniprojekti, syksy 2026.
 
 Ryhmä 7: Petrus, Leo, Vili, Tia-Sofia, Luka
