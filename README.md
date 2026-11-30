@@ -48,7 +48,7 @@ Valitse toiminto syöttämällä sen numero ja painamalla Enter.
 6. Lopeta ohjelma.
 
 Viitteet tallennetaan projektin juurihakemistoon `references.db`-tietokantaan.
-BibTeX-vienti luodaan samaan kansioon `references.bib`-tiedoston.
+BibTeX-tiedosto luodaan pyynnöstä samaan kansioon `references.bib`-tiedostona.
 
 ## Kehittäminen ja testaus
 
