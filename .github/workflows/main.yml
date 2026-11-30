@@ -8,13 +8,25 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+
       - name: Python käyttöön
         uses: actions/setup-python@v6
         with:
           python-version: '3.14'
+
       - name: Asenna kehitysriippuvuudet
         run: python -m pip install --group dev
-      - name: Aja testit
-        run: python -m unittest discover -s src/tests -v
+
+      - name: Aja testit Coveragella
+        run: python -m coverage run -m unittest discover -s src/tests -v
+
+      - name: Coverage raportti
+        run: python -m coverage xml
+
+      - name: Coverage raportti Codecoviin
+        uses: codecov/codecov-action@v5
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
       - name: Pylint
         run: python -m pylint --recursive=y src/references
