@@ -4,3 +4,5 @@ __pycache__/
 *.db
 *.bib
 src/references/references.bib
+.coverage
+htmlcoverage/
