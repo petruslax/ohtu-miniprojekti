@@ -1,8 +1,10 @@
+"""Viitteiden tallennus SQLite-tietokantaan."""
 
 import sqlite3
 
 
 def init_db():
+    """Luo viiteille taulun SQLite-tietokantaan jos taulua ei ole."""
     connection = sqlite3.connect("references.db")
 
     connection.execute("""
@@ -81,5 +83,3 @@ def edit_reference(reference_id, title=None, author=None, year=None):
         return updated
     finally:
         connection.close()
-
-        
