@@ -1,8 +1,10 @@
-# Python
 __pycache__/
 *.py[cod]
 *.db
 *.bib
 src/references/references.bib
 .coverage
-htmlcoverage/
+htmlcov/
+/log.html
+/output.xml
+/report.html

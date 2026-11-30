@@ -20,6 +20,9 @@ jobs:
       - name: Aja testit Coveragella
         run: python -m coverage run -m unittest discover -s src/tests -v
 
+      - name: Aja Robot-testit Coveragella
+        run: python -m coverage run --append -m robot src/robot_tests
+
       - name: Coverage raportti
         run: python -m coverage xml
 
@@ -29,4 +32,4 @@ jobs:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
       - name: Pylint
-        run: python -m pylint --recursive=y src/references
+        run: python -m pylint src/references
