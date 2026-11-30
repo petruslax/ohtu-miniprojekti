@@ -30,22 +30,63 @@ Ominaisuudet tarkentuvat asiakkaan kanssa.
   
 ## Asennus ja käyttö
 
-Asenna Python.
+Asenna Python 3.14 ja kloonaa repositorio.
 
-Kloonaa repositorio ja käynnistä ohjelma sen juuresta.
+Käynnistä sovellus projektin juurihakemistosta.
 
-Käynnistä ohjelma ajamalla src/references/main.py
+```bash
+python src/references/main.py
+```
 
 Valitse toiminto syöttämällä sen numero ja painamalla Enter.
 
-1. Lisää uusi lähde antamalla tiedot vaiheittain.
+1. Lisää uusi lähde.
 2. Näytä tallennetut lähteet.
-3. Poista lähde antamalla sen ID.
-4. Lopeta ohjelma.
+3. Poista lähde.
+4. Muokkaa lähdettä.
+5. Luo BibTeX-tiedosto.
+6. Lopeta ohjelma.
 
-Viitteet tallentuvat projektin juuressa olevaan `references.db`-tiedostoon. Ohjelma luo tiedoston ensimmäisellä käynnistyskerralla.
+Viitteet tallennetaan projektin juurihakemistoon `references.db`-tietokantaan.
+BibTeX-tiedosto luodaan pyynnöstä samaan kansioon `references.bib`-tiedostona.
 
-Export BibTeX-muotoon ei toimi vielä.
+## Kehittäminen ja testaus
+
+Aja komennot projektin juurihakemistosta.
+
+### Kehitysriippuvuuksien asennus
+
+```bash
+python -m pip install --group dev
+```
+
+### Yksikkötestit
+
+```bash
+python -m unittest discover -s src/tests -v
+```
+
+### Robot Framework -testit
+
+```bash
+python -m robot src/robot_tests
+```
+
+### Testikattavuus
+
+```bash
+python -m coverage run -m unittest discover -s src/tests -v
+python -m coverage run --append -m robot src/robot_tests
+python -m coverage report
+```
+
+### Pylint
+
+```bash
+python -m pylint src/references
+```
+
+GitHub Actions ajaa testit ja Pylintin jokaisen pushin yhteydessä.
 
 ## Lisenssi
 
