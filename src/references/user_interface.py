@@ -19,11 +19,12 @@ def add_information():
     print("\nLisää uusi lähde")
     print("----------------")
 
+    reference_type = input("Viitetyyppi:").strip()
     title = input("Otsikko: ").strip()
     author = input("Tekijä: ").strip()
 
-    if not title or not author:
-        print("Otsikko ja tekijä eivät saa olla tyhjiä.")
+    if not title or not author or not reference_type:
+        print("Viitetyyppiu, otsikko ja tekijä eivät saa olla tyhjiä.")
         return
 
     try:
@@ -33,7 +34,7 @@ def add_information():
         return
 
     try:
-        add_reference(title, author, year)
+        add_reference(reference_type, title, author, year)
     except sqlite3.Error:
         print("Lähteen tallennus epäonnistui.")
         return
@@ -55,6 +56,7 @@ def show_information():
 
     for reference in references:
         print(
+            f"Viitetyyppi:{reference[-1]}|"
             f"ID: {reference[0]} | "
             f"Otsikko: {reference[1]} | "
             f"Tekijä: {reference[2]} | "
@@ -102,6 +104,7 @@ def edit_information():
 
     while True:
         print("\nMitä haluat muokata?")
+        print["0. Muokka viitetyyppiä"]
         print("1. Muokkaa otsikkoa")
         print("2. Muokkaa tekijää")
         print("3. Muokkaa vuotta")
@@ -130,6 +133,14 @@ def edit_information():
                 edit_reference(reference_id, year=int(year))
             else:
                 print("Virheellinen vuosi.")
+
+        elif choice =="0":
+              author = input("\nAnna uusi viitetyypi: ").strip()
+              if is_it_empty(reference_type):
+                print("Viitetyyppi ei saa olla tyhjä.")
+              else:
+                edit_reference(reference_id, reference_type=reference_type)
+
 
         elif choice == "4":
             show_information()
@@ -170,9 +181,9 @@ def export_information():
 
     bibtex_entries = []
 
-    for reference_id, title, author, year in references:
+    for reference_id, title, author, year, reference_type in references:
         entry = (
-            f"@misc{{lahde{reference_id},\n"
+            f"@{reference_type}{{lahde{reference_id},\n"
             f"  author = {{{author}}},\n"
             f"  title = {{{title}}},\n"
             f"  year = {{{year}}}\n"

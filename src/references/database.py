@@ -12,24 +12,40 @@ def init_db():
             id INTEGER PRIMARY KEY,
             title TEXT NOT NULL,
             author TEXT NOT NULL,
-            year INTEGER
+            year INTEGER,
+            reference_type TEXT NOT NULL DEFAULT 'misc'
         )
     """)
+
+    columns = [
+     column[1]
+        for column in connection.execute(
+            "PRAGMA table_info(source_references)"
+        ).fetchall()
+    ]
+
+    if "reference_type" not in columns:
+        connection.execute("""
+        ALTER TABLE source_references
+        ADD COLUMN reference_type TEXT NOT NULL DEFAULT 'misc'
+    """)
+
+
 
     connection.commit()
     connection.close()
 
 
-def add_reference(title, author, year):
+def add_reference(reference_type, title, author, year):
     """Tallentaa uuden lähteen tietokantaan."""
     connection = sqlite3.connect("references.db")
 
     connection.execute(
         """
-        INSERT INTO source_references (title, author, year)
-        VALUES (?, ?, ?)
+        INSERT INTO source_references (reference_type, title, author, year)
+        VALUES (?, ?, ?, ?)
         """,
-        (title, author, year)
+        (reference_type, title, author, year)
     )
 
     connection.commit()
@@ -61,7 +77,7 @@ def delete_reference(reference_id):
     connection.close()
 
 
-def edit_reference(reference_id, title=None, author=None, year=None):
+def edit_reference(reference_id, title=None, author=None, year=None, reference_type=None):
     """Muokkaa lähteen tietoja käyttäjän antamien tietojen perusteella."""
     connection = sqlite3.connect("references.db")
 
@@ -74,6 +90,7 @@ def edit_reference(reference_id, title=None, author=None, year=None):
                 SET title = COALESCE(?, title),
                     author = COALESCE(?, author),
                     year = COALESCE(?, year)
+                    reference_type = COALESCE(?, reference_type)
                 WHERE id = ?
                 """,
                 (title, author, year, reference_id)
