@@ -44,17 +44,9 @@ def init_db():
     connection.commit()
     connection.close()
 
-def add_reference(
-    reference_type,
-    title,
-    author,
-    year,
-    journal=None,
-    volume=None,
-    pages=None,
-    publisher=None
-):
+def add_reference(reference_type, title, author, year, details=None):
     """Tallentaa uuden lähteen tietokantaan."""
+    details = details or {}
     connection = sqlite3.connect("references.db")
 
     connection.execute(
@@ -66,8 +58,14 @@ def add_reference(
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
-            reference_type, title, author, year,
-            journal, volume, pages, publisher
+            reference_type,
+            title,
+            author,
+            year,
+            details.get("journal"),
+            details.get("volume"),
+            details.get("pages"),
+            details.get("publisher")
         )
     )
 
@@ -100,45 +98,32 @@ def delete_reference(reference_id):
     connection.close()
 
 
-def edit_reference(
-    reference_id,
-    title=None,
-    author=None,
-    year=None,
-    reference_type=None,
-    journal=None,
-    volume=None,
-    pages=None,
-    publisher=None
-):
+def edit_reference(reference_id, changes):
     """Muokkaa lähteen tietoja."""
+    columns = (
+        "title",
+        "author",
+        "year",
+        "reference_type",
+        "journal",
+        "volume",
+        "pages",
+        "publisher"
+    )
+    assignments = ", ".join(
+        f"{column} = COALESCE(?, {column})" for column in columns
+    )
+    values = tuple(changes.get(column) for column in columns) + (reference_id,)
     connection = sqlite3.connect("references.db")
 
     try:
         with connection:
-            cursor = connection.cursor()
-            cursor.execute(
-                """
-                UPDATE source_references
-                SET title = COALESCE(?, title),
-                    author = COALESCE(?, author),
-                    year = COALESCE(?, year),
-                    reference_type = COALESCE(?, reference_type),
-                    journal = COALESCE(?, journal),
-                    volume = COALESCE(?, volume),
-                    pages = COALESCE(?, pages),
-                    publisher = COALESCE(?, publisher)
-                WHERE id = ?
-                """,
-                (
-                    title, author, year, reference_type,
-                    journal, volume, pages, publisher,
-                    reference_id
-                )
+            cursor = connection.execute(
+                f"UPDATE source_references SET {assignments} WHERE id = ?",
+                values
             )
             updated = cursor.rowcount > 0
 
         return updated
     finally:
         connection.close()
-        

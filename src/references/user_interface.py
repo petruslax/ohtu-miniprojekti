@@ -24,7 +24,9 @@ def add_information():
     author = input("Tekijä: ").strip()
 
     if not reference_type or not title or not author:
-        print("Viitetyyppi, otsikko ja tekijä eivät saa olla tyhjiä.")
+        print(
+            "Viitetyyppi, otsikko ja tekijä eivät saa olla tyhjiä."
+        )
         return
 
     if reference_type not in ("article", "book", "misc"):
@@ -48,7 +50,9 @@ def add_information():
         pages = input("Sivut: ").strip()
 
         if not journal or not volume or not pages:
-            print("Artikkelin lehti, vuosikerta ja sivut eivät saa olla tyhjiä.")
+            print(
+                "Artikkelin lehti, vuosikerta ja sivut eivät saa olla tyhjiä."
+            )
             return
 
     elif reference_type == "book":
@@ -58,11 +62,18 @@ def add_information():
             print("Kustantaja ei saa olla tyhjä.")
             return
 
+    details = {}
+    if reference_type == "article":
+        details = {
+            "journal": journal,
+            "volume": volume,
+            "pages": pages
+        }
+    elif reference_type == "book":
+        details = {"publisher": publisher}
+
     try:
-        add_reference(
-            reference_type, title, author, year,
-            journal, volume, pages, publisher
-        )
+        add_reference(reference_type, title, author, year, details)
     except sqlite3.Error:
         print("Lähteen tallennus epäonnistui.")
         return
@@ -134,9 +145,109 @@ def remove_information():
     print("Lähteen poistopyyntö suoritettu.")
 
 
+def _edit_field(reference_id, field, prompt, error_message):
+    """Päivittää ei-tyhjän tekstikentän."""
+    value = input(prompt).strip()
+    if is_it_empty(value):
+        print(error_message)
+        return
+
+    edit_reference(reference_id, {field: value})
+
+
+def _edit_year(reference_id):
+    """Päivittää vuoden, jos se on kelvollinen."""
+    year = input("\nAnna uusi vuosi: ").strip()
+    if not is_year(year):
+        print("Virheellinen vuosi.")
+        return
+
+    edit_reference(reference_id, {"year": int(year)})
+
+
+def _edit_type(reference_id):
+    """Päivittää viitetyypin, jos se on tuettu."""
+    new_type = input("\nAnna uusi viitetyyppi: ").strip().lower()
+    if new_type not in ("article", "book", "misc"):
+        print("Virheellinen viitetyyppi.")
+        return None
+
+    edit_reference(reference_id, {"reference_type": new_type})
+    return new_type
+
+
+def _show_edit_menu(reference_type):
+    """Näyttää viitetyypille sopivat muokkausvalinnat."""
+    print("\nMitä haluat muokata?")
+    print("0. Muokkaa viitetyyppiä")
+    print("1. Muokkaa otsikkoa")
+    print("2. Muokkaa tekijää")
+    print("3. Muokkaa vuotta")
+
+    if reference_type == "article":
+        print("6. Muokkaa lehteä tai julkaisua")
+        print("7. Muokkaa vuosikertaa")
+        print("8. Muokkaa sivuja")
+    elif reference_type == "book":
+        print("9. Muokkaa kustantajaa")
+
+    print("4. Näytä lähteet")
+    print("5. Lopeta muokkaus")
+
+
+def _edit_actions(reference_id, reference_type):
+    """Palauttaa viitetyypille sopivat muokkaustoiminnot."""
+    actions = {
+        "0": lambda: _edit_type(reference_id),
+        "1": lambda: _edit_field(
+            reference_id,
+            "title",
+            "\nAnna uusi otsikko: ",
+            "Otsikko ei saa olla tyhjä."
+        ),
+        "2": lambda: _edit_field(
+            reference_id,
+            "author",
+            "\nAnna uusi tekijä: ",
+            "Tekijä ei saa olla tyhjä."
+        ),
+        "3": lambda: _edit_year(reference_id)
+    }
+
+    if reference_type == "article":
+        actions.update({
+            "6": lambda: _edit_field(
+                reference_id,
+                "journal",
+                "\nAnna lehden tai julkaisun nimi: ",
+                "Lehden tai julkaisun nimi ei saa olla tyhjä."
+            ),
+            "7": lambda: _edit_field(
+                reference_id,
+                "volume",
+                "\nAnna vuosikerta: ",
+                "Vuosikerta ei saa olla tyhjä."
+            ),
+            "8": lambda: _edit_field(
+                reference_id,
+                "pages",
+                "\nAnna sivut: ",
+                "Sivut eivät saa olla tyhjät."
+            )
+        })
+    elif reference_type == "book":
+        actions["9"] = lambda: _edit_field(
+            reference_id,
+            "publisher",
+            "\nAnna kustantaja: ",
+            "Kustantaja ei saa olla tyhjä."
+        )
+
+    return actions
+
+
 def edit_information():
     """Muokkaa tallennetun lähteen tietoja."""
-
     show_information()
     references = get_references()
 
@@ -149,103 +260,37 @@ def edit_information():
         print("Virheellinen ID!")
         return
 
-    selected_reference = next(
-        (reference for reference in references if reference[0] == reference_id),
+    selected = next(
+        (
+            reference for reference in references
+            if reference[0] == reference_id
+        ),
         None
     )
-
-    if selected_reference is None:
+    if selected is None:
         print("Virheellinen ID!")
         return
 
-    reference_type = selected_reference[4]
+    reference_type = selected[4]
 
     while True:
-        print("\nMitä haluat muokata?")
-        print("0. Muokkaa viitetyyppiä")
-        print("1. Muokkaa otsikkoa")
-        print("2. Muokkaa tekijää")
-        print("3. Muokkaa vuotta")
-
-        if reference_type == "article":
-            print("6. Muokkaa lehteä tai julkaisua")
-            print("7. Muokkaa vuosikertaa")
-            print("8. Muokkaa sivuja")
-        elif reference_type == "book":
-            print("9. Muokkaa kustantajaa")
-
-        print("4. Näytä lähteet")
-        print("5. Lopeta muokkaus")
-
+        _show_edit_menu(reference_type)
         choice = input("\nValitse toiminto: ")
 
-        if choice == "0":
-            new_type = input("\nAnna uusi viitetyyppi: ").strip().lower()
-            if new_type not in ("article", "book", "misc"):
-                print("Virheellinen viitetyyppi.")
-            else:
-                edit_reference(reference_id, reference_type=new_type)
-                reference_type = new_type
-
-        elif choice == "1":
-            title = input("\nAnna uusi otsikko: ").strip()
-            if is_it_empty(title):
-                print("Otsikko ei saa olla tyhjä.")
-            else:
-                edit_reference(reference_id, title=title)
-
-        elif choice == "2":
-            author = input("\nAnna uusi tekijä: ").strip()
-            if is_it_empty(author):
-                print("Tekijä ei saa olla tyhjä.")
-            else:
-                edit_reference(reference_id, author=author)
-
-        elif choice == "3":
-            year = input("\nAnna uusi vuosi: ").strip()
-            if is_year(year):
-                edit_reference(reference_id, year=int(year))
-            else:
-                print("Virheellinen vuosi.")
-
-        elif choice == "6" and reference_type == "article":
-            journal = input("\nAnna lehden tai julkaisun nimi: ").strip()
-            if is_it_empty(journal):
-                print("Lehden tai julkaisun nimi ei saa olla tyhjä.")
-            else:
-                edit_reference(reference_id, journal=journal)
-
-        elif choice == "7" and reference_type == "article":
-            volume = input("\nAnna vuosikerta: ").strip()
-            if is_it_empty(volume):
-                print("Vuosikerta ei saa olla tyhjä.")
-            else:
-                edit_reference(reference_id, volume=volume)
-
-        elif choice == "8" and reference_type == "article":
-            pages = input("\nAnna sivut: ").strip()
-            if is_it_empty(pages):
-                print("Sivut eivät saa olla tyhjät.")
-            else:
-                edit_reference(reference_id, pages=pages)
-
-        elif choice == "9" and reference_type == "book":
-            publisher = input("\nAnna kustantaja: ").strip()
-            if is_it_empty(publisher):
-                print("Kustantaja ei saa olla tyhjä.")
-            else:
-                edit_reference(reference_id, publisher=publisher)
-
-        elif choice == "4":
-            show_information()
-
-        elif choice == "5":
+        if choice == "5":
             print("Muokkaus lopetettu.")
             break
+        if choice == "4":
+            show_information()
+            continue
 
-        else:
+        action = _edit_actions(reference_id, reference_type).get(choice)
+        if action is None:
             print(f"Toimintoa {choice} ei ole olemassa.")
-
+        elif choice == "0":
+            reference_type = action() or reference_type
+        else:
+            action()
 
 def is_year(year):
     """Tarkistaa, että vuosiluku on kelvollinen."""
@@ -264,18 +309,9 @@ def is_it_empty(word):
     return not word.strip()
 
 
-def export_information():
-    """Vie tallennetut lähteet BibTeX-muotoiseen tiedostoon."""
-
-    references = get_references()
-
-    if not references:
-        print("Ei lähteitä vietäväksi.")
-        return
-
-    bibtex_entries = []
-
-    for (
+def _format_reference_bibtex(reference):
+    """Muotoilee yhden lähteen BibTeX-merkinnäksi."""
+    (
         reference_id,
         title,
         author,
@@ -285,34 +321,53 @@ def export_information():
         volume,
         pages,
         publisher
-    ) in references:
-        fields = [
-            ("author", author),
-            ("title", title),
-        ]
+    ) = reference
 
-        if reference_type == "article":
-            fields.extend([
-                ("journal", journal),
-                ("year", year),
-                ("volume", volume),
-                ("pages", pages),
-            ])
-        elif reference_type == "book":
-            fields.extend([
-                ("year", year),
-                ("publisher", publisher),
-            ])
-        else:
-            fields.append(("year", year))
+    fields = [
+        ("author", author),
+        ("title", title)
+    ]
 
-        entry_lines = [f"@{reference_type}{{lahde{reference_id},"]
-        for index, (field, value) in enumerate(fields):
-            comma = "," if index < len(fields) - 1 else ""
-            entry_lines.append(f"  {field} = {{{value}}}{comma}")
-        entry_lines.append("}")
+    if reference_type == "article":
+        fields.extend([
+            ("journal", journal),
+            ("year", year),
+            ("volume", volume),
+            ("pages", pages)
+        ])
+    elif reference_type == "book":
+        fields.extend([
+            ("year", year),
+            ("publisher", publisher)
+        ])
+    else:
+        fields.append(("year", year))
 
-        bibtex_entries.append("\n".join(entry_lines))
+    formatted_fields = [
+        f"  {field} = {{{value}}}"
+        f"{',' if index < len(fields) - 1 else ''}"
+        for index, (field, value) in enumerate(fields)
+    ]
+
+    return "\n".join([
+        f"@{reference_type}{{lahde{reference_id},",
+        *formatted_fields,
+        "}"
+    ])
+
+
+def export_information():
+    """Vie tallennetut lähteet BibTeX-tiedostoon."""
+    references = get_references()
+
+    if not references:
+        print("Ei lähteitä vietäväksi.")
+        return
+
+    bibtex_entries = [
+        _format_reference_bibtex(reference)
+        for reference in references
+    ]
 
     try:
         with open("references.bib", "w", encoding="utf-8") as bibtex_file:
@@ -357,21 +412,3 @@ def start():
             break
         else:
             print("Virheellinen valinta.")
-
-
-def test_lahteen_viitetyypin_muokkaus_paivittaa_tiedon(self):
-    database.add_reference(
-        "misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024
-    )
-    reference_id = database.get_references()[0][0]
-    syotteet = [str(reference_id), "0", "book", "5"]
-
-    with patch("builtins.input", side_effect=syotteet):
-        with redirect_stdout(StringIO()):
-            user_interface.edit_information()
-
-    references = database.get_references()
-    self.assertEqual(
-        references[0][1:],
-        ("Ohjelmistotuotanto", "Matti Meikäläinen", 2024, "book")
-    )
