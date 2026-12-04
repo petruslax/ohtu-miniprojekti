@@ -18,10 +18,11 @@ Input Exit Command
     Input  6
 
 Input Reference Details
-    [Arguments]  ${title}  ${author}  ${year}
-    Input  ${title}
-    Input  ${author}
-    Input  ${year}
+    [Arguments]    ${reference_type}    ${title}    ${author}    ${year}
+    Input    ${reference_type}
+    Input    ${title}
+    Input    ${author}
+    Input    ${year}
 
 Input New Title
     [Arguments]  ${title}

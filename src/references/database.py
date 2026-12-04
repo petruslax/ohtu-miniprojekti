@@ -4,7 +4,7 @@ import sqlite3
 
 
 def init_db():
-    """Luo viiteille taulun SQLite-tietokantaan jos taulua ei ole."""
+    """Luo viitetaulun ja lisää puuttuvat sarakkeet."""
     connection = sqlite3.connect("references.db")
 
     connection.execute("""
@@ -13,12 +13,16 @@ def init_db():
             title TEXT NOT NULL,
             author TEXT NOT NULL,
             year INTEGER,
-            reference_type TEXT NOT NULL DEFAULT 'misc'
+            reference_type TEXT NOT NULL DEFAULT 'misc',
+            journal TEXT,
+            volume TEXT,
+            pages TEXT,
+            publisher TEXT
         )
     """)
 
     columns = [
-     column[1]
+        column[1]
         for column in connection.execute(
             "PRAGMA table_info(source_references)"
         ).fetchall()
@@ -26,26 +30,45 @@ def init_db():
 
     if "reference_type" not in columns:
         connection.execute("""
-        ALTER TABLE source_references
-        ADD COLUMN reference_type TEXT NOT NULL DEFAULT 'misc'
-    """)
+            ALTER TABLE source_references
+            ADD COLUMN reference_type TEXT NOT NULL DEFAULT 'misc'
+        """)
+        columns.append("reference_type")
 
-
+    for column in ("journal", "volume", "pages", "publisher"):
+        if column not in columns:
+            connection.execute(
+                f"ALTER TABLE source_references ADD COLUMN {column} TEXT"
+            )
 
     connection.commit()
     connection.close()
 
-
-def add_reference(reference_type, title, author, year):
+def add_reference(
+    reference_type,
+    title,
+    author,
+    year,
+    journal=None,
+    volume=None,
+    pages=None,
+    publisher=None
+):
     """Tallentaa uuden lähteen tietokantaan."""
     connection = sqlite3.connect("references.db")
 
     connection.execute(
         """
-        INSERT INTO source_references (reference_type, title, author, year)
-        VALUES (?, ?, ?, ?)
+        INSERT INTO source_references (
+            reference_type, title, author, year,
+            journal, volume, pages, publisher
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        (reference_type, title, author, year)
+        (
+            reference_type, title, author, year,
+            journal, volume, pages, publisher
+        )
     )
 
     connection.commit()
@@ -77,8 +100,18 @@ def delete_reference(reference_id):
     connection.close()
 
 
-def edit_reference(reference_id, title=None, author=None, year=None, reference_type=None):
-    """Muokkaa lähteen tietoja käyttäjän antamien tietojen perusteella."""
+def edit_reference(
+    reference_id,
+    title=None,
+    author=None,
+    year=None,
+    reference_type=None,
+    journal=None,
+    volume=None,
+    pages=None,
+    publisher=None
+):
+    """Muokkaa lähteen tietoja."""
     connection = sqlite3.connect("references.db")
 
     try:
@@ -89,14 +122,23 @@ def edit_reference(reference_id, title=None, author=None, year=None, reference_t
                 UPDATE source_references
                 SET title = COALESCE(?, title),
                     author = COALESCE(?, author),
-                    year = COALESCE(?, year)
-                    reference_type = COALESCE(?, reference_type)
+                    year = COALESCE(?, year),
+                    reference_type = COALESCE(?, reference_type),
+                    journal = COALESCE(?, journal),
+                    volume = COALESCE(?, volume),
+                    pages = COALESCE(?, pages),
+                    publisher = COALESCE(?, publisher)
                 WHERE id = ?
                 """,
-                (title, author, year, reference_id)
+                (
+                    title, author, year, reference_type,
+                    journal, volume, pages, publisher,
+                    reference_id
+                )
             )
             updated = cursor.rowcount > 0
 
         return updated
     finally:
         connection.close()
+        

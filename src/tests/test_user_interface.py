@@ -25,7 +25,7 @@ class TestKayttoliittyma(unittest.TestCase):
         self.valiaikainen_kansio.cleanup()
 
     def test_nayttaa_lahteen_tiedot(self):
-        database.add_reference("Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
+        database.add_reference("misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
         tuloste = StringIO()
 
         with redirect_stdout(tuloste):
@@ -38,7 +38,7 @@ class TestKayttoliittyma(unittest.TestCase):
     def test_lahteen_lisaaminen_tallentaa_tiedot(self):
         with patch(
             "builtins.input",
-            side_effect=["Ohjelmistotuotanto", "Matti Meikäläinen", "2024"]
+            side_effect=["misc", "Ohjelmistotuotanto", "Matti Meikäläinen", "2024"]
         ):
             with redirect_stdout(StringIO()):
                 user_interface.add_information()
@@ -47,12 +47,12 @@ class TestKayttoliittyma(unittest.TestCase):
 
         self.assertEqual(len(lahteet), 1)
         self.assertEqual(
-            lahteet[0][1:],
-            ("Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
+            lahteet[0][1:5],
+            ("Ohjelmistotuotanto", "Matti Meikäläinen", 2024, "misc")
         )
 
     def test_valitun_lahteen_poistaminen_poistaa_lahteen(self):
-        database.add_reference("Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
+        database.add_reference("misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
         lahde_id = database.get_references()[0][0]
 
         with patch("builtins.input", return_value=str(lahde_id)):
@@ -64,7 +64,7 @@ class TestKayttoliittyma(unittest.TestCase):
     def test_virheellinen_vuosiluku_ei_tallenna_lahdetta(self):
         with patch(
             "builtins.input",
-            side_effect=["Ohjelmistotuotanto", "Matti Meikäläinen", "ei vuosiluku"]
+            side_effect=["misc", "Ohjelmistotuotanto", "Matti Meikäläinen", "ei vuosiluku"]
         ):
             with redirect_stdout(StringIO()):
                 user_interface.add_information()
@@ -85,7 +85,7 @@ class TestKayttoliittyma(unittest.TestCase):
     def test_tyhja_otsikko_ei_tallenna_lahdetta(self):
         with patch(
             "builtins.input",
-            side_effect=["", "Matti Meikäläinen", "2024"]
+            side_effect=["misc", "", "Matti Meikäläinen", "2024"]
         ):
             with redirect_stdout(StringIO()):
                 user_interface.add_information()
@@ -95,7 +95,7 @@ class TestKayttoliittyma(unittest.TestCase):
     def test_tyhja_tekija_ei_tallenna_lahdetta(self):
         with patch(
             "builtins.input",
-            side_effect=["Ohjelmistotuotanto", "", "2024"]
+            side_effect=["misc", "Ohjelmistotuotanto", "", "2024"]
         ):
             with redirect_stdout(StringIO()):
                 user_interface.add_information()
@@ -107,7 +107,7 @@ class TestKayttoliittyma(unittest.TestCase):
 
         with patch(
             "builtins.input",
-            side_effect=["Ohjelmistotuotanto", "Matti Meikäläinen", "2024"]
+            side_effect=["misc", "Ohjelmistotuotanto", "Matti Meikäläinen", "2024"]
         ):
             with patch(
                 "user_interface.add_reference",
@@ -123,7 +123,7 @@ class TestKayttoliittyma(unittest.TestCase):
         self.assertNotIn("Lähde tallennettu!", tuloste.getvalue())
 
     def test_bibtex_vienti_tallentaa_lahteen_tiedostoon(self):
-        database.add_reference("Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
+        database.add_reference("misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
 
         with redirect_stdout(StringIO()):
             user_interface.export_information()
@@ -146,7 +146,7 @@ class TestKayttoliittyma(unittest.TestCase):
         self.assertFalse(os.path.exists("references.bib"))
 
     def test_bibtex_viennin_hylkäys(self):
-        database.add_reference("Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
+        database.add_reference("misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
         tuloste = StringIO()
 
         with patch("builtins.open", side_effect=OSError):
@@ -159,7 +159,7 @@ class TestKayttoliittyma(unittest.TestCase):
         )
 
     def test_lahteen_muokkaus_paivittaa_tiedot(self):
-        database.add_reference("Vanha otsikko", "Vanha tekijä", 2024)
+        database.add_reference("misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
         reference_id = database.get_references()[0][0]
 
         syotteet = [
@@ -176,12 +176,12 @@ class TestKayttoliittyma(unittest.TestCase):
 
         references = database.get_references()
         self.assertEqual(
-            references[0][1:],
-            ("Uusi otsikko", "Uusi tekijä", 2025)
+            references[0][1:5],
+            ("Uusi otsikko", "Uusi tekijä", 2025, "misc")
         )
 
     def test_virheelliset_muokkaustiedot_ei_muuta_lahdetta(self):
-        database.add_reference("Vanha otsikko", "Vanha tekijä", 2024)
+        database.add_reference("misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
         reference_id = database.get_references()[0][0]
 
         syotteet = [
@@ -198,12 +198,12 @@ class TestKayttoliittyma(unittest.TestCase):
 
         references = database.get_references()
         self.assertEqual(
-            references[0][1:],
-            ("Vanha otsikko", "Vanha tekijä", 2024)
+            references[0][1:5],
+            ("Ohjelmistotuotanto", "Matti Meikäläinen", 2024, "misc")
         )
 
     def test_virheellinen_muokkaus_id_ei_muuta_lahdetta(self):
-        database.add_reference("Otsikko", "Matti Meikäläinen", 2024)
+        database.add_reference("misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
 
         with patch("builtins.input", return_value="999"):
             with redirect_stdout(StringIO()):
@@ -211,6 +211,72 @@ class TestKayttoliittyma(unittest.TestCase):
 
         references = database.get_references()
         self.assertEqual(
-            references[0][1:],
-            ("Otsikko", "Matti Meikäläinen", 2024)
+            references[0][1:5],
+            ("Ohjelmistotuotanto", "Matti Meikäläinen", 2024, "misc")
         )
+
+    def test_lahteen_viitetyypin_muokkaus_paivittaa_tiedon(self):
+        database.add_reference(
+            "misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024
+        )
+        reference_id = database.get_references()[0][0]
+        syotteet = [str(reference_id), "0", "book", "5"]
+
+        with patch("builtins.input", side_effect=syotteet):
+            with redirect_stdout(StringIO()):
+                user_interface.edit_information()
+
+        references = database.get_references()
+        self.assertEqual(
+            references[0][1:5],
+            ("Ohjelmistotuotanto", "Matti Meikäläinen", 2024, "book")
+        )
+
+    def test_artikkelin_tiedot_viedaan_bibtexiin(self):
+        syotteet = [
+            "article",
+            "Ohjelmoinnin opetus",
+            "Matti Meikäläinen",
+            "2024",
+            "Ohtu-lehti",
+            "2",
+            "10--20"
+        ]
+
+        with patch("builtins.input", side_effect=syotteet):
+            with redirect_stdout(StringIO()):
+                user_interface.add_information()
+
+        with redirect_stdout(StringIO()):
+            user_interface.export_information()
+
+        with open("references.bib", encoding="utf-8") as tiedosto:
+            bibtex = tiedosto.read()
+
+        self.assertIn("@article{lahde1,", bibtex)
+        self.assertIn("journal = {Ohtu-lehti}", bibtex)
+        self.assertIn("volume = {2}", bibtex)
+        self.assertIn("pages = {10--20}", bibtex)
+
+    def test_kirjan_tiedot_viedaan_bibtexiin(self):
+        syotteet = [
+            "book",
+            "Hyvä koodi",
+            "Matti Meikäläinen",
+            "2024",
+            "Ohtu-kustannus"
+        ]
+
+        with patch("builtins.input", side_effect=syotteet):
+            with redirect_stdout(StringIO()):
+                user_interface.add_information()
+
+        with redirect_stdout(StringIO()):
+            user_interface.export_information()
+
+        with open("references.bib", encoding="utf-8") as tiedosto:
+            bibtex = tiedosto.read()
+
+        self.assertIn("@book{lahde1,", bibtex)
+        self.assertIn("title = {Hyvä koodi}", bibtex)
+        self.assertIn("publisher = {Ohtu-kustannus}", bibtex)

@@ -20,18 +20,18 @@ class TestTietokanta(unittest.TestCase):
         self.valiaikainen_kansio.cleanup()
 
     def test_tallennettu_lahde_loytyy_tietokannasta(self):
-        database.add_reference("Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
+        database.add_reference("misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
 
         lahteet = database.get_references()
 
         self.assertEqual(len(lahteet), 1)
         self.assertEqual(
-            lahteet[0][1:],
-            ("Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
+            lahteet[0][1:5],
+            ("Ohjelmistotuotanto", "Matti Meikäläinen", 2024, "misc")
         )
 
     def test_poistettu_lahde_ei_loydu_tietokannasta(self):
-        database.add_reference("Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
+        database.add_reference("misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024)
         lahde_id = database.get_references()[0][0]
 
         database.delete_reference(lahde_id)

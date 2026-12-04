@@ -19,12 +19,16 @@ def add_information():
     print("\nLisää uusi lähde")
     print("----------------")
 
-    reference_type = input("Viitetyyppi:").strip()
+    reference_type = input("Viitetyyppi (article/book/misc): ").strip().lower()
     title = input("Otsikko: ").strip()
     author = input("Tekijä: ").strip()
 
-    if not title or not author or not reference_type:
-        print("Viitetyyppiu, otsikko ja tekijä eivät saa olla tyhjiä.")
+    if not reference_type or not title or not author:
+        print("Viitetyyppi, otsikko ja tekijä eivät saa olla tyhjiä.")
+        return
+
+    if reference_type not in ("article", "book", "misc"):
+        print("Virheellinen viitetyyppi.")
         return
 
     try:
@@ -33,8 +37,32 @@ def add_information():
         print("Virheellinen vuosiluku!")
         return
 
+    journal = None
+    volume = None
+    pages = None
+    publisher = None
+
+    if reference_type == "article":
+        journal = input("Lehti tai julkaisu: ").strip()
+        volume = input("Vuosikerta: ").strip()
+        pages = input("Sivut: ").strip()
+
+        if not journal or not volume or not pages:
+            print("Artikkelin lehti, vuosikerta ja sivut eivät saa olla tyhjiä.")
+            return
+
+    elif reference_type == "book":
+        publisher = input("Kustantaja: ").strip()
+
+        if not publisher:
+            print("Kustantaja ei saa olla tyhjä.")
+            return
+
     try:
-        add_reference(reference_type, title, author, year)
+        add_reference(
+            reference_type, title, author, year,
+            journal, volume, pages, publisher
+        )
     except sqlite3.Error:
         print("Lähteen tallennus epäonnistui.")
         return
@@ -55,12 +83,35 @@ def show_information():
         return
 
     for reference in references:
+        (
+            reference_id,
+            title,
+            author,
+            year,
+            reference_type,
+            journal,
+            volume,
+            pages,
+            publisher
+        ) = reference
+
+        details = ""
+        if reference_type == "article":
+            details = (
+                f" | Lehti: {journal}"
+                f" | Vuosikerta: {volume}"
+                f" | Sivut: {pages}"
+            )
+        elif reference_type == "book":
+            details = f" | Kustantaja: {publisher}"
+
         print(
-            f"Viitetyyppi:{reference[-1]}|"
-            f"ID: {reference[0]} | "
-            f"Otsikko: {reference[1]} | "
-            f"Tekijä: {reference[2]} | "
-            f"Vuosi: {reference[3]}"
+            f"ID: {reference_id} | "
+            f"Viitetyyppi: {reference_type} | "
+            f"Otsikko: {title} | "
+            f"Tekijä: {author} | "
+            f"Vuosi: {year}"
+            f"{details}"
         )
 
 
@@ -98,22 +149,45 @@ def edit_information():
         print("Virheellinen ID!")
         return
 
-    if not any(reference[0] == reference_id for reference in references):
+    selected_reference = next(
+        (reference for reference in references if reference[0] == reference_id),
+        None
+    )
+
+    if selected_reference is None:
         print("Virheellinen ID!")
         return
 
+    reference_type = selected_reference[4]
+
     while True:
         print("\nMitä haluat muokata?")
-        print["0. Muokka viitetyyppiä"]
+        print("0. Muokkaa viitetyyppiä")
         print("1. Muokkaa otsikkoa")
         print("2. Muokkaa tekijää")
         print("3. Muokkaa vuotta")
+
+        if reference_type == "article":
+            print("6. Muokkaa lehteä tai julkaisua")
+            print("7. Muokkaa vuosikertaa")
+            print("8. Muokkaa sivuja")
+        elif reference_type == "book":
+            print("9. Muokkaa kustantajaa")
+
         print("4. Näytä lähteet")
         print("5. Lopeta muokkaus")
 
         choice = input("\nValitse toiminto: ")
 
-        if choice == "1":
+        if choice == "0":
+            new_type = input("\nAnna uusi viitetyyppi: ").strip().lower()
+            if new_type not in ("article", "book", "misc"):
+                print("Virheellinen viitetyyppi.")
+            else:
+                edit_reference(reference_id, reference_type=new_type)
+                reference_type = new_type
+
+        elif choice == "1":
             title = input("\nAnna uusi otsikko: ").strip()
             if is_it_empty(title):
                 print("Otsikko ei saa olla tyhjä.")
@@ -134,13 +208,33 @@ def edit_information():
             else:
                 print("Virheellinen vuosi.")
 
-        elif choice =="0":
-              author = input("\nAnna uusi viitetyypi: ").strip()
-              if is_it_empty(reference_type):
-                print("Viitetyyppi ei saa olla tyhjä.")
-              else:
-                edit_reference(reference_id, reference_type=reference_type)
+        elif choice == "6" and reference_type == "article":
+            journal = input("\nAnna lehden tai julkaisun nimi: ").strip()
+            if is_it_empty(journal):
+                print("Lehden tai julkaisun nimi ei saa olla tyhjä.")
+            else:
+                edit_reference(reference_id, journal=journal)
 
+        elif choice == "7" and reference_type == "article":
+            volume = input("\nAnna vuosikerta: ").strip()
+            if is_it_empty(volume):
+                print("Vuosikerta ei saa olla tyhjä.")
+            else:
+                edit_reference(reference_id, volume=volume)
+
+        elif choice == "8" and reference_type == "article":
+            pages = input("\nAnna sivut: ").strip()
+            if is_it_empty(pages):
+                print("Sivut eivät saa olla tyhjät.")
+            else:
+                edit_reference(reference_id, pages=pages)
+
+        elif choice == "9" and reference_type == "book":
+            publisher = input("\nAnna kustantaja: ").strip()
+            if is_it_empty(publisher):
+                print("Kustantaja ei saa olla tyhjä.")
+            else:
+                edit_reference(reference_id, publisher=publisher)
 
         elif choice == "4":
             show_information()
@@ -181,15 +275,44 @@ def export_information():
 
     bibtex_entries = []
 
-    for reference_id, title, author, year, reference_type in references:
-        entry = (
-            f"@{reference_type}{{lahde{reference_id},\n"
-            f"  author = {{{author}}},\n"
-            f"  title = {{{title}}},\n"
-            f"  year = {{{year}}}\n"
-            "}"
-        )
-        bibtex_entries.append(entry)
+    for (
+        reference_id,
+        title,
+        author,
+        year,
+        reference_type,
+        journal,
+        volume,
+        pages,
+        publisher
+    ) in references:
+        fields = [
+            ("author", author),
+            ("title", title),
+        ]
+
+        if reference_type == "article":
+            fields.extend([
+                ("journal", journal),
+                ("year", year),
+                ("volume", volume),
+                ("pages", pages),
+            ])
+        elif reference_type == "book":
+            fields.extend([
+                ("year", year),
+                ("publisher", publisher),
+            ])
+        else:
+            fields.append(("year", year))
+
+        entry_lines = [f"@{reference_type}{{lahde{reference_id},"]
+        for index, (field, value) in enumerate(fields):
+            comma = "," if index < len(fields) - 1 else ""
+            entry_lines.append(f"  {field} = {{{value}}}{comma}")
+        entry_lines.append("}")
+
+        bibtex_entries.append("\n".join(entry_lines))
 
     try:
         with open("references.bib", "w", encoding="utf-8") as bibtex_file:
@@ -234,3 +357,21 @@ def start():
             break
         else:
             print("Virheellinen valinta.")
+
+
+def test_lahteen_viitetyypin_muokkaus_paivittaa_tiedon(self):
+    database.add_reference(
+        "misc", "Ohjelmistotuotanto", "Matti Meikäläinen", 2024
+    )
+    reference_id = database.get_references()[0][0]
+    syotteet = [str(reference_id), "0", "book", "5"]
+
+    with patch("builtins.input", side_effect=syotteet):
+        with redirect_stdout(StringIO()):
+            user_interface.edit_information()
+
+    references = database.get_references()
+    self.assertEqual(
+        references[0][1:],
+        ("Ohjelmistotuotanto", "Matti Meikäläinen", 2024, "book")
+    )
