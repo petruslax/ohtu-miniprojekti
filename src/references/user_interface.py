@@ -98,7 +98,8 @@ def show_information():
 
 def hae():
     """Hakee lähteitä otsikon, tekijän tai julkaisuvuoden perusteella."""
-    search_term = input("Otsikko, tekijä tai julkaisuvuosi: ").strip().casefold()
+    search_term = input("Otsikko, tekijä tai julkaisuvuosi: ")
+    search_term = search_term.strip().casefold()
     if not search_term:
         print("Hakusana ei saa olla tyhjä.")
         return
