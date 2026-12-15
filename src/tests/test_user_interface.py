@@ -280,3 +280,75 @@ class TestKayttoliittyma(unittest.TestCase):
         self.assertIn("@book{lahde1,", bibtex)
         self.assertIn("title = {Hyvä koodi}", bibtex)
         self.assertIn("publisher = {Ohtu-kustannus}", bibtex)
+
+    def test_tuntematon_viitetyyppi_hylataan(self):
+        tuloste = StringIO()
+
+        with patch(
+            "builtins.input",
+            side_effect=["tuntematon", "Testiotsikko", "Matti Meikäläinen"]
+        ):
+            with redirect_stdout(tuloste):
+                user_interface.add_information()
+
+        self.assertEqual(database.get_references(), [])
+        self.assertIn("Virheellinen viitetyyppi.", tuloste.getvalue())
+
+    def test_artikkeli_ilman_julkaisua_ei_tallennu(self):
+        syotteet = [
+            "article", "Testiartikkeli", "Matti Meikäläinen",
+            "2024", "", "2", "10--20"
+        ]
+
+        with patch("builtins.input", side_effect=syotteet):
+            with redirect_stdout(StringIO()):
+                user_interface.add_information()
+
+        self.assertEqual(database.get_references(), [])
+
+    def test_kirja_ilman_kustantajaa_ei_tallennu(self):
+        syotteet = [
+            "book", "Testikirja", "Matti Meikäläinen", "2024", ""
+        ]
+
+        with patch("builtins.input", side_effect=syotteet):
+            with redirect_stdout(StringIO()):
+                user_interface.add_information()
+
+        self.assertEqual(database.get_references(), [])
+
+    def test_artikkelin_ja_kirjan_lisatiedot_naytetaan(self):
+        database.add_reference(
+            "article",
+            "Testiartikkeli",
+            "Matti Meikäläinen",
+            2024,
+            {"journal": "Ohtu-lehti", "volume": "2", "pages": "10--20"}
+        )
+        database.add_reference(
+            "book",
+            "Testikirja",
+            "Matti Meikäläinen",
+            2024,
+            {"publisher": "Ohtu-kustannus"}
+        )
+        tuloste = StringIO()
+
+        with redirect_stdout(tuloste):
+            user_interface.show_information()
+
+        self.assertIn("Lehti: Ohtu-lehti", tuloste.getvalue())
+        self.assertIn("Vuosikerta: 2", tuloste.getvalue())
+        self.assertIn("Sivut: 10--20", tuloste.getvalue())
+        self.assertIn("Kustantaja: Ohtu-kustannus", tuloste.getvalue())
+
+    def test_virheellinen_poisto_id_ei_poista_lahdetta(self):
+        database.add_reference(
+            "misc", "Testilähde", "Matti Meikäläinen", 2024
+        )
+
+        with patch("builtins.input", return_value="ei numero"):
+            with redirect_stdout(StringIO()):
+                user_interface.remove_information()
+
+        self.assertEqual(len(database.get_references()), 1)
