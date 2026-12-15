@@ -15,7 +15,7 @@ Input Edit Reference Command
     Input  4
 
 Input Exit Command
-    Input  6
+    Input  7
 
 Input Reference Details
     [Arguments]    ${reference_type}    ${title}    ${author}    ${year}

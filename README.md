@@ -45,7 +45,8 @@ Valitse toiminto syöttämällä sen numero ja painamalla Enter.
 3. Poista lähde.
 4. Muokkaa lähdettä.
 5. Luo BibTeX-tiedosto.
-6. Lopeta ohjelma.
+6. Hae otsikolla, tekijällä tai julkaisuvuodella.
+7. Lopeta ohjelma.
 
 Viitteet tallennetaan projektin juurihakemistoon `references.db`-tietokantaan.
 BibTeX-tiedosto luodaan pyynnöstä samaan kansioon `references.bib`-tiedostona.

@@ -486,7 +486,7 @@ class TestKayttoliittyma(unittest.TestCase):
     def test_paavalikon_virheellinen_valinta_nayttaa_viestin(self):
         tuloste = StringIO()
 
-        with patch("builtins.input", side_effect=["x", "6"]):
+        with patch("builtins.input", side_effect=["x", "7"]):
             with redirect_stdout(tuloste):
                 user_interface.start()
 

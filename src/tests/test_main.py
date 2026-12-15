@@ -21,7 +21,7 @@ class TestPaaohjelma(unittest.TestCase):
     def test_paaohjelma_sulkeutuu_lopetusvalinnalla(self):
         with (
             patch("user_interface.init_db"),
-            patch("builtins.input", side_effect=["6"]),
+            patch("builtins.input", side_effect=["7"]),
             patch("builtins.print") as tulosta,
         ):
             runpy.run_module("main", run_name="__main__")

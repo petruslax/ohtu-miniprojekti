@@ -93,6 +93,35 @@ def show_information():
         print("Ei vielä tallennettuja lähteitä.")
         return
 
+    _print_references(references)
+
+
+def hae():
+    """Hakee lähteitä otsikon, tekijän tai julkaisuvuoden perusteella."""
+    search_term = input("Otsikko, tekijä tai julkaisuvuosi: ").strip().casefold()
+    if not search_term:
+        print("Hakusana ei saa olla tyhjä.")
+        return
+
+    matches = []
+    for reference in get_references():
+        title, author, year = reference[1:4]
+        if (
+            search_term in title.casefold()
+            or search_term in author.casefold()
+            or search_term == str(year)
+        ):
+            matches.append(reference)
+
+    if not matches:
+        print("Hakutuloksia ei löytynyt.")
+        return
+
+    _print_references(matches)
+
+
+def _print_references(references):
+    """Tulostaa annetut lähteet."""
     for reference in references:
         (
             reference_id,
@@ -393,7 +422,8 @@ def start():
         print("3. Poista lähde")
         print("4. Muokkaa lähteitä")
         print("5. Luo BibTeX-tiedosto")
-        print("6. Lopeta")
+        print("6. Hae")
+        print("7. Lopeta")
 
         choice = input("\nValitse toiminto: ")
 
@@ -408,6 +438,8 @@ def start():
         elif choice == "5":
             export_information()
         elif choice == "6":
+            hae()
+        elif choice == "7":
             print("Ohjelma suljetaan.")
             break
         else:
