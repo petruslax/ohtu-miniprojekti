@@ -91,4 +91,4 @@ GitHub Actions ajaa testit ja Pylintin jokaisen pushin yhteydessä.
 
 ## Lisenssi
 
-Täydennetään...
+Projekti on lisensoitu [MIT-lisenssillä](LICENSE).
