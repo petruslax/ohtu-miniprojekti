@@ -18,6 +18,7 @@ Ominaisuudet tarkentuvat asiakkaan kanssa.
 - Product backlog: [linkki](https://docs.google.com/spreadsheets/d/1pdlh-rOde1VTG8ahHbtjvErIwi0Nk5cS1Zb83f1axf8/edit?gid=0#gid=0)
 - Sprint backlog: [linkki](https://docs.google.com/spreadsheets/d/1pdlh-rOde1VTG8ahHbtjvErIwi0Nk5cS1Zb83f1axf8/edit?gid=1222218005#gid=1222218005)
 - CI (GitHub Actions): [linkki](https://github.com/petruslax/ohtu-miniprojekti/actions)
+- Raportti: [linkki](https://drive.google.com/file/d/1KSj-Bm38Jgjy_3SE0tRaWgQ905WO_HDh/view?usp=sharing)
 
 ## Definition of Done
 
